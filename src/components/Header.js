@@ -1,46 +1,44 @@
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { Button } from "@mui/material";
 import Box from "@mui/material/Box";
-import "./Header.css";
 import { useHistory } from "react-router-dom";
+import "./Header.css";
 
-const Header = ({ children, hasHiddenAuthButtons }) => {
+const Header = ({ hasHiddenAuthButtons }) => {
   const history = useHistory();
-  const isloggedin = Boolean(localStorage.getItem("userdata"));
-  const handleregister = () => {
-    history.push("/register");
-  };
-  const handlelogin = () => {
-    history.push("/login");
-  };
-  const handlelogout = () => {
-    localStorage.clear();
-    history.push("/products");
-  };
-  const handleexplore = () => {
-    history.push("/products");
-  };
+  const isLoggedIn = Boolean(localStorage.getItem("token"));
+
   return (
     <Box className="header">
-      <Box className="header-title">
-        <img src="logo_light.svg" alt="QKart-icon"></img>
+      <Box className="header-title" onClick={() => history.push("/products")}>
+        <img src="logo_light.svg" alt="QKart-logo" />
       </Box>
+
       <Button
         className="explore-button"
         startIcon={<ArrowBackIcon />}
-        variant="text"
-        onClick={handleexplore}
+        onClick={() => history.push("/products")}
       >
         Back to explore
       </Button>
-      {!isloggedin && !hasHiddenAuthButtons && (
+
+      {!isLoggedIn && !hasHiddenAuthButtons && (
         <>
-          <Button onClick={handleregister}>Register</Button>
-          <Button onClick={handlelogin}>Login</Button>
+          <Button onClick={() => history.push("/register")}>Register</Button>
+          <Button onClick={() => history.push("/login")}>Login</Button>
         </>
       )}
-      {isloggedin && <Button onClick={handlelogout}>Logout</Button>}
-      {children}
+
+      {isLoggedIn && (
+        <Button
+          onClick={() => {
+            localStorage.clear();
+            history.push("/login");
+          }}
+        >
+          Logout
+        </Button>
+      )}
     </Box>
   );
 };

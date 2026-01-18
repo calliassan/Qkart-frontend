@@ -1,0 +1,16 @@
+.address-item {
+  border: 1px solid #ddd;
+  padding: 1rem;
+  margin-top: 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.address-item.selected {
+  border-color: #00a278;
+  background: #f2fff9;
+}
+
+.address-item.not-selected {
+  background: #fff;
+}
