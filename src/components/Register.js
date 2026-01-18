@@ -11,57 +11,105 @@ const Register = () => {
   const history = useHistory();
   const { enqueueSnackbar } = useSnackbar();
 
-  const [formData, setFormData] = useState({
+  const [form, setForm] = useState({
     username: "",
     password: "",
-    balance: "",
+    confirmPassword: "",
   });
 
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
   const register = async () => {
+    if (!form.username || !form.password || !form.confirmPassword) {
+      enqueueSnackbar("All fields are required", { variant: "warning" });
+      return;
+    }
+
+    if (form.password.length < 6) {
+      enqueueSnackbar("Password must be at least 6 characters", {
+        variant: "warning",
+      });
+      return;
+    }
+
+    if (form.password !== form.confirmPassword) {
+      enqueueSnackbar("Passwords do not match", { variant: "error" });
+      return;
+    }
+
     try {
       await axios.post(`${config.endpoint}/api/v1/auth/register`, {
-        username: formData.username,
-        password: formData.password,
-        balance: Number(formData.balance),
+        username: form.username,
+        password: form.password,
       });
+
       enqueueSnackbar("Registered successfully", { variant: "success" });
       history.push("/login");
     } catch (e) {
-      enqueueSnackbar("Registration failed", { variant: "error" });
+      enqueueSnackbar(e.response?.data?.message || "Registration failed", {
+        variant: "error",
+      });
     }
   };
 
   return (
     <>
       <Header hasHiddenAuthButtons />
+
       <Box className="content">
         <Box className="form">
           <Typography variant="h4" className="title">
             Register
           </Typography>
+
           <Stack spacing={2} mt={2}>
             <TextField
               label="Username"
-              onChange={(e) =>
-                setFormData({ ...formData, username: e.target.value })
-              }
+              name="username"
+              value={form.username}
+              onChange={handleChange}
+              fullWidth
             />
+
             <TextField
               label="Password"
+              name="password"
               type="password"
-              onChange={(e) =>
-                setFormData({ ...formData, password: e.target.value })
-              }
+              value={form.password}
+              onChange={handleChange}
+              helperText="Password must be at least 6 characters"
+              fullWidth
             />
+
             <TextField
-              label="Balance"
-              onChange={(e) =>
-                setFormData({ ...formData, balance: e.target.value })
-              }
+              label="Confirm Password"
+              name="confirmPassword"
+              type="password"
+              value={form.confirmPassword}
+              onChange={handleChange}
+              fullWidth
             />
-            <Button className="button" variant="contained" onClick={register}>
+
+            <Button
+              className="button"
+              variant="contained"
+              fullWidth
+              onClick={register}
+            >
               REGISTER
             </Button>
+
+            <Typography variant="body2" align="center">
+              Already have an account?{" "}
+              <span
+                style={{ color: "#00a278", cursor: "pointer", fontWeight: 600 }}
+                onClick={() => history.push("/login")}
+              >
+                Login here
+              </span>
+            </Typography>
           </Stack>
         </Box>
       </Box>
